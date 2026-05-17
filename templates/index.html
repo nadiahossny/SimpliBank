@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SimpliBank</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Flask serves static files from /static/ -->
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════
+       TOPBAR
+       ═══════════════════════════════════════════════════════ -->
+  <header class="topbar">
+    <div class="logo">
+      <span class="logo-dot"></span>SimpliBank
+    </div>
+    <div class="user-pill" id="topbar-pill" style="display:none">
+      <div class="avatar" id="topbar-avatar">--</div>
+      <span id="topbar-name">Guest</span>
+      <span style="color:var(--border2)">|</span>
+      <span style="cursor:pointer;color:var(--muted);font-size:12px" onclick="doLogout()">Log out</span>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════════════════
+       NAVIGATION TABS  (hidden until logged in)
+       ═══════════════════════════════════════════════════════ -->
+  <nav class="nav" id="nav" style="display:none">
+    <div class="nav-tab active" onclick="showTab('dashboard')">Dashboard</div>
+    <div class="nav-tab"        onclick="showTab('transfer')">Transfer</div>
+    <div class="nav-tab"        onclick="showTab('history')">History</div>
+    <div class="nav-tab"        onclick="showTab('users')">All users</div>
+  </nav>
+
+  <!-- ═══════════════════════════════════════════════════════
+       MAIN CONTENT
+       ═══════════════════════════════════════════════════════ -->
+  <main class="main">
+
+    <!-- ────────────────────────────────────────────────────
+         SCREEN: AUTH  (login / register)
+         ──────────────────────────────────────────────────── -->
+    <section class="screen active" id="screen-auth">
+      <div class="auth-wrap">
+        <div class="auth-card">
+
+          <h1 class="auth-title">Welcome back.</h1>
+          <p class="auth-sub">Sign in or create a new account to continue.</p>
+
+          <div class="auth-tabs">
+            <div class="auth-tab active" id="tab-login"    onclick="switchAuth('login')">Sign in</div>
+            <div class="auth-tab"        id="tab-register" onclick="switchAuth('register')">Register</div>
+          </div>
+
+          <!-- LOGIN FORM -->
+          <div id="login-form">
+            <div class="field">
+              <label for="login-user">Username</label>
+              <input id="login-user" type="text" placeholder="your username" autocomplete="username">
+            </div>
+            <div class="field">
+              <label for="login-pass">Password</label>
+              <input id="login-pass" type="password" placeholder="••••••••" autocomplete="current-password">
+            </div>
+            <button class="btn" onclick="doLogin()">Sign in</button>
+            <div class="msg" id="login-msg"></div>
+          </div>
+
+          <!-- REGISTER FORM -->
+          <div id="register-form" style="display:none">
+            <div class="field">
+              <label for="reg-user">Username</label>
+              <input id="reg-user" type="text" placeholder="choose a username">
+            </div>
+            <div class="field">
+              <label for="reg-pass">
+                Password <span style="color:var(--muted);font-weight:400">(min 8 chars)</span>
+              </label>
+              <input id="reg-pass" type="password" placeholder="min 8 characters">
+            </div>
+            <div class="field">
+              <label for="reg-bal">Starting balance ($)</label>
+              <input id="reg-bal" type="number" placeholder="0.00" min="0" value="500">
+            </div>
+            <button class="btn" onclick="doRegister()">Create account</button>
+            <div class="msg" id="reg-msg"></div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ────────────────────────────────────────────────────
+         SCREEN: DASHBOARD
+         ──────────────────────────────────────────────────── -->
+    <section class="screen" id="screen-dashboard">
+      <div class="logout-bar">
+        <button class="btn btn-outline"
+                style="width:auto;padding:8px 16px;font-size:13px"
+                onclick="doLogout()">Log out</button>
+      </div>
+
+      <div class="balance-hero">
+        <div class="balance-label">Total balance</div>
+        <div class="balance-amount" id="balance-display">$0.00</div>
+        <div class="balance-user">Logged in as <span id="dash-username">—</span></div>
+      </div>
+
+      <div class="cards">
+        <div class="card">
+          <div class="card-title">Deposit funds</div>
+          <div class="amount-input-row">
+            <input id="dep-amount" type="number" placeholder="0.00" min="0.01">
+            <button onclick="doDeposit()">+ Deposit</button>
+          </div>
+          <div class="msg" id="dep-msg"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Withdraw funds</div>
+          <div class="amount-input-row">
+            <input id="wit-amount" type="number" placeholder="0.00" min="0.01">
+            <button class="red" onclick="doWithdraw()">− Withdraw</button>
+          </div>
+          <div class="msg" id="wit-msg"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ────────────────────────────────────────────────────
+         SCREEN: TRANSFER
+         ──────────────────────────────────────────────────── -->
+    <section class="screen" id="screen-transfer">
+      <h2 class="section-hd">Transfer money</h2>
+      <p class="section-sub">Send funds to another SimpliBank user instantly.</p>
+
+      <div class="transfer-card">
+        <div class="transfer-row">
+          <div class="field" style="margin:0">
+            <label>From</label>
+            <input type="text" id="transfer-from" readonly style="color:var(--accent)">
+          </div>
+          <div class="transfer-arrow">→</div>
+          <div class="field" style="margin:0">
+            <label for="transfer-to">To (username)</label>
+            <input id="transfer-to" type="text" placeholder="recipient username">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="transfer-amount">Amount ($)</label>
+          <input id="transfer-amount" type="number" placeholder="0.00" min="0.01" oninput="updateFeePreview()">
+        </div>
+
+        <!-- Fee breakdown box -->
+        <div class="fee-preview" id="fee-preview">
+          <div class="fee-row">
+            <span>You send</span>
+            <span class="value" id="fee-send"></span>
+          </div>
+          <div class="fee-row">
+            <span>Fee (0.1%)</span>
+            <span class="value gold" id="fee-fee"></span>
+          </div>
+          <div class="fee-divider"></div>
+          <div class="fee-total-row">
+            <span>Total deducted</span>
+            <span class="value" id="fee-total"></span>
+          </div>
+        </div>
+
+        <button class="btn" onclick="doTransfer()">Send money</button>
+        <div class="msg" id="transfer-msg"></div>
+      </div>
+
+      <p style="font-size:12px;color:var(--muted)">Registered users you can send to:</p>
+      <div id="transfer-users-list" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"></div>
+    </section>
+
+    <!-- ────────────────────────────────────────────────────
+         SCREEN: HISTORY
+         ──────────────────────────────────────────────────── -->
+    <section class="screen" id="screen-history">
+      <h2 class="section-hd">Transaction history</h2>
+      <p class="section-sub">Every deposit and withdrawal on your account.</p>
+      <div class="history-card">
+        <div id="history-list">
+          <div class="history-empty">No transactions yet.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ────────────────────────────────────────────────────
+         SCREEN: ALL USERS
+         ──────────────────────────────────────────────────── -->
+    <section class="screen" id="screen-users">
+      <h2 class="section-hd">All registered users</h2>
+      <p class="section-sub">Everyone on SimpliBank. Balances are private.</p>
+      <div class="users-list" id="users-list"></div>
+    </section>
+
+  </main>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast"></div>
+
+  <!-- JS loaded last — talks to Flask API, no banking logic here -->
+  <script src="/static/app.js"></script>
+
+</body>
+</html>
