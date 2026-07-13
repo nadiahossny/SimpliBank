@@ -4,7 +4,7 @@ SimpliBank is a full-stack, simulated online banking platform developed as a con
 
 ## 🌐 Deployment
 
-Live demo: [https://auraleaf.vercel.app/](https://simplibank.onrender.com/)
+Live demo: [https://simplibank.onrender.com/]
 
 ## 🏗️ System Architecture
 
