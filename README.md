@@ -2,6 +2,10 @@
 
 SimpliBank is a full-stack, simulated online banking platform developed as a controlled environment for a comprehensive software testing suite. The system exposes core banking mechanics—registration, authentication, deposits, withdrawals, and inter-account transfers—and is rigorously validated across five professional testing disciplines.
 
+## 🌐 Deployment
+
+Live demo: [https://auraleaf.vercel.app/](https://simplibank.onrender.com/)
+
 ## 🏗️ System Architecture
 
 The project is structured around a clear separation of concerns, ensuring that banking logic, API routing, and the user interface remain modular and highly testable.
